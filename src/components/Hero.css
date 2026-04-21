@@ -1,0 +1,285 @@
+/* =============================================
+   Hero.css — 3D Slide Toggle (butter-smooth)
+   All transitions GPU-composited via CSS only.
+   No JS-driven color/weight/shadow animations.
+   ============================================= */
+
+/* ── Outer wrapper ── */
+.slide-toggle-3d-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ── Track ── */
+.slide-toggle-3d-track {
+  position: relative;
+  display: flex;
+  width: 320px;
+  height: 54px;
+  background: linear-gradient(145deg, #e8edf5, #f3f6fb);
+  border-radius: 100px;
+  padding: 5px;
+  box-shadow:
+    inset 0 3px 8px rgba(100, 120, 160, 0.18),
+    inset 0 1px 3px rgba(0, 0, 0, 0.10),
+    0 4px 18px rgba(60, 80, 160, 0.10),
+    0 1.5px 4px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  /* Subtle 3D tilt — only on the static container, no repaints */
+  transform: perspective(600px) rotateX(2.5deg);
+}
+
+/* ── Sliding Pill ──
+   ONLY transform: translateX is animated.
+   GPU-composited, no layout/paint trigger.
+   transition uses cubic-bezier for snappy feel.
+── */
+.slide-toggle-3d-pill {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: calc(50% - 5px);
+  height: calc(100% - 10px);
+  border-radius: 100px;
+  background: linear-gradient(135deg, #4f5fef 0%, #7c3aed 55%, #6366f1 100%);
+  will-change: transform;
+
+  /* Fast cubic-bezier: snappy start, gentle overshoot at end */
+  transition: transform 220ms cubic-bezier(0.34, 1.3, 0.64, 1);
+
+  box-shadow:
+    0 6px 20px rgba(99, 102, 241, 0.5),
+    0 2px 6px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+
+/* Shine on pill top */
+.slide-toggle-pill-shine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52%;
+  border-radius: 100px 100px 0 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.00) 100%
+  );
+  pointer-events: none;
+}
+
+/* Physical bottom edge depth */
+.slide-toggle-pill-edge {
+  position: absolute;
+  bottom: -3px;
+  left: 8px;
+  right: 8px;
+  height: 5px;
+  border-radius: 0 0 100px 100px;
+  background: rgba(60, 40, 180, 0.36);
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+/* Pulsing glow bloom */
+.slide-toggle-pill-glow {
+  position: absolute;
+  inset: -10px;
+  border-radius: 100px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(99, 102, 241, 0.45) 0%,
+    transparent 72%
+  );
+  pointer-events: none;
+  animation: toggleGlowPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes toggleGlowPulse {
+  0%, 100% { opacity: 0.7;  transform: scale(1);    }
+  50%       { opacity: 1;   transform: scale(1.06); }
+}
+
+/* ── Option buttons ── */
+.slide-toggle-3d-btn {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  border-radius: 100px;
+  padding: 0 12px;
+  -webkit-tap-highlight-color: transparent;
+
+  /* Press-down feel: pure CSS, no JS */
+  transition: transform 120ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.slide-toggle-3d-btn:active {
+  transform: scale(0.93);
+}
+
+/* ── Icon: CSS transitions only ── */
+.slide-toggle-icon {
+  font-size: 16px;
+  line-height: 1;
+  display: inline-block;
+  transition: transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1),
+              filter 200ms ease;
+}
+.slide-toggle-3d-btn.is-active .slide-toggle-icon {
+  transform: scale(1.2);
+  filter: drop-shadow(0 0 5px rgba(99, 102, 241, 0.85));
+}
+.slide-toggle-3d-btn:not(.is-active) .slide-toggle-icon {
+  transform: scale(1);
+  filter: none;
+}
+
+/* ── Label: CSS transitions only ── */
+.slide-toggle-label {
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  display: inline-block;
+
+  /* Transition color/weight via CSS — no JS render cycles */
+  color: rgba(30, 51, 82, 0.6);
+  font-weight: 600;
+  text-shadow: none;
+  transition: color 180ms ease, text-shadow 180ms ease;
+}
+.slide-toggle-3d-btn.is-active .slide-toggle-label {
+  color: #ffffff;
+  font-weight: 800;
+  text-shadow: 0 0 10px rgba(140, 130, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* ── Underline glow dot ── */
+.slide-toggle-underline {
+  position: absolute;
+  bottom: -14px;
+  width: 32px;
+  height: 4px;
+  border-radius: 100px;
+  background: linear-gradient(90deg, #6366f1, #a855f7);
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.7), 0 0 20px rgba(168, 85, 247, 0.4);
+  /* Pure CSS transition — no JS spring rerenders */
+  transition: left 220ms cubic-bezier(0.34, 1.3, 0.64, 1);
+  animation: underlinePulse 2.2s ease-in-out infinite;
+}
+
+@keyframes underlinePulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(99,102,241,0.6), 0 0 18px rgba(168,85,247,0.3); }
+  50%       { box-shadow: 0 0 16px rgba(99,102,241,0.9), 0 0 30px rgba(168,85,247,0.55); }
+}
+
+/* ═══════════════════════════════════════
+   3D SEARCH BUTTON — matches toggle pill
+   ═══════════════════════════════════════ */
+.search-btn-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  overflow: hidden;
+
+  /* Same gradient as toggle pill */
+  background: linear-gradient(135deg, #4f5fef 0%, #7c3aed 55%, #6366f1 100%);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+
+  padding: 13px 28px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+
+  /* Same 3D illusion: inset shine + outer glow */
+  box-shadow:
+    0 6px 22px rgba(99, 102, 241, 0.52),
+    0 2px 6px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+
+  /* GPU-composited transitions only */
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    box-shadow 180ms ease,
+    filter 180ms ease;
+
+  will-change: transform;
+}
+
+/* Full-width variant (mobile) */
+.search-btn-3d--full {
+  width: 100%;
+  border-radius: 18px;
+  padding: 16px 28px;
+  font-size: 17px;
+}
+
+/* Hover lift + stronger glow */
+.search-btn-3d:hover {
+  transform: translateY(-2px) scale(1.025);
+  box-shadow:
+    0 12px 32px rgba(99, 102, 241, 0.62),
+    0 4px 10px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  filter: brightness(1.08);
+}
+
+/* Press down */
+.search-btn-3d:active {
+  transform: translateY(1px) scale(0.975);
+  box-shadow:
+    0 3px 12px rgba(99, 102, 241, 0.4),
+    0 1px 4px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  filter: brightness(0.96);
+}
+
+/* ── Shine overlay (top-half highlight) ── */
+.search-btn-shine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.00) 100%
+  );
+  pointer-events: none;
+}
+
+/* ── Bottom edge depth shadow ── */
+.search-btn-edge {
+  position: absolute;
+  bottom: -4px;
+  left: 10px;
+  right: 10px;
+  height: 6px;
+  border-radius: 0 0 14px 14px;
+  background: rgba(55, 30, 160, 0.4);
+  filter: blur(4px);
+  pointer-events: none;
+}
